@@ -27,18 +27,7 @@ RED: str = Fore.red
 RESET: str = Style.reset
 
 IGNORED_PREFIXES = ("#", "javascript:", "mailto:")
-EXCLUDE_EXTENSIONS = (
-    ".css",
-    ".js",
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".gif",
-    ".webp",
-    ".pdf",
-    ".docx",
-    ".xlsx",
-)
+EXCLUDE_EXTENSIONS = (".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".docx", ".xlsx")
 DEFAULT_WAIT = 10.0
 DEFAULT_USER_AGENT = "Lupaxa-Spider-Selenium-Threaded"
 DEFAULT_CONCURRENCY = 10
@@ -67,25 +56,10 @@ def require_http_url(value: str) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
-        description="Crawl a site with a new headless Chrome driver per URL."
-    )
-    parser.add_argument(
-        "start_url",
-        type=require_http_url,
-        help="Start URL (https:// added if the scheme is omitted)",
-    )
-    parser.add_argument(
-        "--concurrency",
-        type=int,
-        default=DEFAULT_CONCURRENCY,
-        help="Per-page thread pool fan-out (default: 10)",
-    )
-    parser.add_argument(
-        "--user-agent",
-        default=DEFAULT_USER_AGENT,
-        help=f"Chrome user-agent (default: {DEFAULT_USER_AGENT})",
-    )
+    parser = argparse.ArgumentParser(description="Crawl a site with a new headless Chrome driver per URL.")
+    parser.add_argument("start_url", type=require_http_url, help="Start URL (https:// added if the scheme is omitted)")
+    parser.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY, help="Per-page thread pool fan-out (default: 10)")
+    parser.add_argument("--user-agent", default=DEFAULT_USER_AGENT, help=f"Chrome user-agent (default: {DEFAULT_USER_AGENT})")
     return parser
 
 
@@ -190,15 +164,11 @@ def crawl_from(state: CrawlState, url: str) -> None:
     html = fetch_html(state, normalized)
     if html is None or state.stop.is_set():
         return
-    new_links = [
-        link for link in discover_links(state, normalized, html) if link not in state.visited
-    ]
+    new_links = [link for link in discover_links(state, normalized, html) if link not in state.visited]
     if not new_links or state.stop.is_set():
         return
     with ThreadPoolExecutor(max_workers=state.concurrency) as pool:
-        futures = [
-            pool.submit(crawl_from, state, link) for link in new_links if not state.stop.is_set()
-        ]
+        futures = [pool.submit(crawl_from, state, link) for link in new_links if not state.stop.is_set()]
         for future in futures:
             if state.stop.is_set():
                 break

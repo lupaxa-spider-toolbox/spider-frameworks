@@ -21,18 +21,7 @@ RED: str = Fore.red
 RESET: str = Style.reset
 
 IGNORED_PREFIXES = ("#", "javascript:", "mailto:")
-EXCLUDE_EXTENSIONS = (
-    ".css",
-    ".js",
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".gif",
-    ".webp",
-    ".pdf",
-    ".docx",
-    ".xlsx",
-)
+EXCLUDE_EXTENSIONS = (".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".docx", ".xlsx")
 DEFAULT_TIMEOUT = 10.0
 DEFAULT_USER_AGENT = "Lupaxa-Spider-Threadpool"
 DEFAULT_CONCURRENCY = 10
@@ -61,22 +50,9 @@ def require_http_url(value: str) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Crawl a site with httpx and a thread pool.")
-    parser.add_argument(
-        "start_url",
-        type=require_http_url,
-        help="Start URL (https:// added if the scheme is omitted)",
-    )
-    parser.add_argument(
-        "--concurrency",
-        type=int,
-        default=DEFAULT_CONCURRENCY,
-        help="Per-page thread pool fan-out (default: 10)",
-    )
-    parser.add_argument(
-        "--user-agent",
-        default=DEFAULT_USER_AGENT,
-        help=f"User-Agent header (default: {DEFAULT_USER_AGENT})",
-    )
+    parser.add_argument("start_url", type=require_http_url, help="Start URL (https:// added if the scheme is omitted)")
+    parser.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY, help="Per-page thread pool fan-out (default: 10)")
+    parser.add_argument("--user-agent", default=DEFAULT_USER_AGENT, help=f"User-Agent header (default: {DEFAULT_USER_AGENT})")
     return parser
 
 
@@ -116,9 +92,7 @@ def record_external(state: CrawlState, url: str) -> None:
 def fetch_html(url: str, user_agent: str) -> str | None:
     headers = {"User-Agent": user_agent}
     try:
-        with httpx.Client(
-            timeout=DEFAULT_TIMEOUT, follow_redirects=True, headers=headers
-        ) as client:
+        with httpx.Client(timeout=DEFAULT_TIMEOUT, follow_redirects=True, headers=headers) as client:
             response = client.get(url)
             response.raise_for_status()
     except httpx.HTTPError as exc:
@@ -160,9 +134,7 @@ def crawl_from(state: CrawlState, url: str) -> None:
     html = fetch_html(normalized, state.user_agent)
     if html is None:
         return
-    new_links = [
-        link for link in discover_links(state, normalized, html) if link not in state.visited
-    ]
+    new_links = [link for link in discover_links(state, normalized, html) if link not in state.visited]
     if not new_links:
         return
     with ThreadPoolExecutor(max_workers=state.concurrency) as pool:

@@ -24,18 +24,7 @@ RED: str = Fore.red
 RESET: str = Style.reset
 
 IGNORED_PREFIXES = ("#", "javascript:", "mailto:")
-EXCLUDE_EXTENSIONS = (
-    ".css",
-    ".js",
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".gif",
-    ".webp",
-    ".pdf",
-    ".docx",
-    ".xlsx",
-)
+EXCLUDE_EXTENSIONS = (".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".docx", ".xlsx")
 DEFAULT_WAIT = 10.0
 DEFAULT_USER_AGENT = "Lupaxa-Spider-Selenium"
 
@@ -61,16 +50,8 @@ def require_http_url(value: str) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Crawl a site with one headless Chrome driver.")
-    parser.add_argument(
-        "start_url",
-        type=require_http_url,
-        help="Start URL (https:// added if the scheme is omitted)",
-    )
-    parser.add_argument(
-        "--user-agent",
-        default=DEFAULT_USER_AGENT,
-        help=f"Chrome user-agent (default: {DEFAULT_USER_AGENT})",
-    )
+    parser.add_argument("start_url", type=require_http_url, help="Start URL (https:// added if the scheme is omitted)")
+    parser.add_argument("--user-agent", default=DEFAULT_USER_AGENT, help=f"Chrome user-agent (default: {DEFAULT_USER_AGENT})")
     return parser
 
 

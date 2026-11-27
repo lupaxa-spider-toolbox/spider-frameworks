@@ -20,18 +20,7 @@ RED: str = Fore.red
 RESET: str = Style.reset
 
 IGNORED_PREFIXES = ("#", "javascript:", "mailto:")
-EXCLUDE_EXTENSIONS = (
-    ".css",
-    ".js",
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".gif",
-    ".webp",
-    ".pdf",
-    ".docx",
-    ".xlsx",
-)
+EXCLUDE_EXTENSIONS = (".css", ".js", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".pdf", ".docx", ".xlsx")
 DEFAULT_TIMEOUT = 10.0
 DEFAULT_USER_AGENT = "Lupaxa-Spider-Asyncio"
 DEFAULT_CONCURRENCY = 10
@@ -60,22 +49,9 @@ def require_http_url(value: str) -> str:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Crawl a site with httpx and asyncio.")
-    parser.add_argument(
-        "start_url",
-        type=require_http_url,
-        help="Start URL (https:// added if the scheme is omitted)",
-    )
-    parser.add_argument(
-        "--concurrency",
-        type=int,
-        default=DEFAULT_CONCURRENCY,
-        help="Async semaphore size (default: 10)",
-    )
-    parser.add_argument(
-        "--user-agent",
-        default=DEFAULT_USER_AGENT,
-        help=f"User-Agent header (default: {DEFAULT_USER_AGENT})",
-    )
+    parser.add_argument("start_url", type=require_http_url, help="Start URL (https:// added if the scheme is omitted)")
+    parser.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY, help="Async semaphore size (default: 10)")
+    parser.add_argument("--user-agent", default=DEFAULT_USER_AGENT, help=f"User-Agent header (default: {DEFAULT_USER_AGENT})")
     return parser
 
 
@@ -112,11 +88,7 @@ async def record_external(state: CrawlState, url: str) -> None:
             state.external.append(url)
 
 
-async def fetch_html(
-    client: httpx.AsyncClient,
-    semaphore: asyncio.Semaphore,
-    url: str,
-) -> str | None:
+async def fetch_html(client: httpx.AsyncClient, semaphore: asyncio.Semaphore, url: str) -> str | None:
     try:
         async with semaphore:
             response = await client.get(url)
@@ -152,12 +124,7 @@ async def discover_links(state: CrawlState, page_url: str, html: str) -> list[st
     return found
 
 
-async def crawl_from(
-    state: CrawlState,
-    client: httpx.AsyncClient,
-    semaphore: asyncio.Semaphore,
-    url: str,
-) -> None:
+async def crawl_from(state: CrawlState, client: httpx.AsyncClient, semaphore: asyncio.Semaphore, url: str) -> None:
     normalized = normalize_url(url, url)
     if not await claim_url(state, normalized):
         return
@@ -168,9 +135,7 @@ async def crawl_from(
     new_links = await discover_links(state, normalized, html)
     pending = [link for link in new_links if link not in state.visited]
     if pending:
-        await asyncio.gather(
-            *(crawl_from(state, client, semaphore, link) for link in pending),
-        )
+        await asyncio.gather(*(crawl_from(state, client, semaphore, link) for link in pending))
 
 
 def print_summary(state: CrawlState) -> None:
@@ -187,11 +152,7 @@ async def crawl_website(start_url: str, concurrency: int, user_agent: str) -> No
     semaphore = asyncio.Semaphore(concurrency)
     headers = {"User-Agent": user_agent}
     print(f"{CYAN}Starting with: {start_url}{RESET}")
-    async with httpx.AsyncClient(
-        timeout=DEFAULT_TIMEOUT,
-        follow_redirects=True,
-        headers=headers,
-    ) as client:
+    async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT, follow_redirects=True, headers=headers) as client:
         await crawl_from(state, client, semaphore, start_url)
     print_summary(state)
 
